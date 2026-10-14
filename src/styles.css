@@ -42,7 +42,7 @@
   --border-width: var(--input-border-width, 1px);
   --bg-color: var(--input-bg-color, #fff);
 
-  display: flex;
+  display: inline-flex;
   align-items: center;
   vertical-align: middle;
   gap: var(--spacing);
