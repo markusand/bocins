@@ -24,7 +24,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue';
+import { ref, computed, watch, onMounted } from 'vue';
 import { toWidth, toHeight } from '/@/utils';
 
 type Action = () => void;
@@ -61,18 +61,22 @@ const size = computed(() => ({
   ...toHeight(props.height),
 }));
 
-watch(isOpen, open => {
-  if (open) {
-    if (!modal.value?.open) {
-      if (props.plain) modal.value?.show();
-      else modal.value?.showModal();
-    }
-    emit('open');
-  } else {
-    modal.value?.close();
-    emit('close');
+const show = () => {
+  if (!modal.value?.open) {
+    if (props.plain) modal.value?.show();
+    else modal.value?.showModal();
   }
-}, { immediate: true, flush: 'post' });
+  emit('open');
+};
+
+const hide = () => {
+  modal.value?.close();
+  emit('close');
+};
+
+// Initial state handled in onMounted: an immediate watcher runs before the dialog ref exists
+watch(isOpen, value => (value ? show() : hide()), { flush: 'post' });
+onMounted(() => { if (isOpen.value) show(); });
 
 const open = () => { isOpen.value = true; };
 const close = () => { isOpen.value = false; };
